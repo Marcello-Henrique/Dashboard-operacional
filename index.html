@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Operacional — Demonstração</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef2f5;
+    --text:#17212b; --muted:#5b6b7a; --border:#dbe3ea;
+    --accent:#0b6e4f; --warn:#b45309; --danger:#b42318;
+    --ok-bg:#e6f4ec; --warn-bg:#fef3c7;
+    --bar:#12805c; --bar-below:#d97706; --shadow:0 1px 3px rgba(16,24,40,.08);
+  }
+  html[data-theme="dark"]{
+    --bg:#0f161d; --surface:#17212b; --surface-2:#1e2b38;
+    --text:#e8eef3; --muted:#9db0c0; --border:#2b3c4c;
+    --accent:#2fbf8f; --warn:#f5b04c; --danger:#ff8a7a;
+    --ok-bg:#123528; --warn-bg:#3d2e0d;
+    --bar:#2fbf8f; --bar-below:#f5b04c; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+  h1{font-size:28px;margin:0 0 4px}
+  .subtitle{color:var(--muted);margin:0;font-size:15px}
+  .badge-demo{display:inline-block;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);
+    font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:999px;margin-top:10px}
+  .theme-btn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;
+    padding:9px 14px;font-size:14px;cursor:pointer;box-shadow:var(--shadow)}
+  .theme-btn:hover{border-color:var(--accent)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}
+  .controls label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px;font-weight:600}
+  .controls select,.controls input{background:var(--surface);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:9px 12px;font-size:14.5px;min-width:190px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi-label{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .kpi-value{font-size:34px;font-weight:800;line-height:1;margin:0}
+  .kpi-hint{font-size:13px;color:var(--muted);margin:7px 0 0}
+  .kpi-value.danger{color:var(--danger)}
+  .kpi-value.ok{color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:18px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{font-size:17px;margin:0 0 4px}
+  .panel .panel-sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .bar-row{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:13.5px}
+  .bar-track{position:relative;background:var(--surface-2);border-radius:7px;height:20px}
+  .bar-fill{height:100%;border-radius:7px;background:var(--bar);min-width:3px;transition:width .35s ease}
+  .bar-fill.below{background:var(--bar-below)}
+  .meta-line{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--danger);opacity:.75}
+  .bar-num{font-weight:700;text-align:right}
+  .legend{font-size:12.5px;color:var(--muted);margin-top:12px}
+  .legend .swatch{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 12px}
+  .legend .swatch:first-child{margin-left:0}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.num,th.num{text-align:right}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .pill.ok{background:var(--ok-bg);color:var(--accent)}
+  .pill.below{background:var(--warn-bg);color:var(--warn)}
+  .late{font-weight:800;color:var(--danger)}
+  .empty{color:var(--muted);text-align:center;padding:22px 0}
+  footer{color:var(--muted);font-size:13px;margin-top:20px;text-align:center}
+  .table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📊 Dashboard Operacional</h1>
+      <p class="subtitle">Fechamento diário de ordens de serviço da equipe de campo</p>
+      <span class="badge-demo">⚠️ Dados fictícios de demonstração — nenhum dado real</span>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">🌙 Tema escuro</button>
+  </header>
+
+  <div class="controls">
+    <label>Equipe
+      <select id="teamFilter">
+        <option value="">Todas as equipes</option>
+        <option value="Equipe A">Equipe A</option>
+        <option value="Equipe B">Equipe B</option>
+      </select>
+    </label>
+    <label>Buscar por nome
+      <input id="nameSearch" type="search" placeholder="Ex.: Ana">
+    </label>
+  </div>
+
+  <section class="kpis" aria-label="Indicadores do dia">
+    <div class="card"><p class="kpi-label">OS concluídas hoje</p><p class="kpi-value" id="kpiTotal">–</p><p class="kpi-hint" id="kpiTotalHint"></p></div>
+    <div class="card"><p class="kpi-label">Meta do dia</p><p class="kpi-value" id="kpiGoal">–</p><p class="kpi-hint">30 OS por pessoa</p></div>
+    <div class="card"><p class="kpi-label">% da meta</p><p class="kpi-value" id="kpiPct">–</p><p class="kpi-hint" id="kpiPctHint"></p></div>
+    <div class="card"><p class="kpi-label">OS atrasadas</p><p class="kpi-value danger" id="kpiLate">–</p><p class="kpi-hint">acima do prazo na fila</p></div>
+    <div class="card"><p class="kpi-label">Média por pessoa</p><p class="kpi-value" id="kpiAvg">–</p><p class="kpi-hint" id="kpiAvgHint"></p></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Produção por pessoa vs. meta</h2>
+      <p class="panel-sub">Barras = OS concluídas hoje · linha vermelha = meta de 30</p>
+      <div id="personChart"></div>
+      <p class="legend">
+        <span class="swatch" style="background:var(--bar)"></span>atingiu a meta
+        <span class="swatch" style="background:var(--bar-below)"></span>abaixo da meta
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Últimos 7 dias</h2>
+      <p class="panel-sub">Total de OS concluídas por dia (equipe inteira)</p>
+      <div id="weekChart"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Fechamento por pessoa</h2>
+    <p class="panel-sub">Ordenado por produção do dia · atrasadas em destaque</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pessoa</th><th>Equipe</th>
+            <th class="num">OS hoje</th><th class="num">Meta</th>
+            <th class="num">% da meta</th><th class="num">Atrasadas</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="closingTable"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="emptyMsg" hidden>Ninguém encontrado com esse filtro.</p>
+  </section>
+
+  <footer>Versão de demonstração com dados fictícios · arquivo único, funciona offline</footer>
+</div>
+
+<script>
+  // ===== Dados fictícios de demonstração =====
+  // Na versão real, estes números vêm da exportação do sistema interno
+  // e são tratados/validados antes de entrar no dashboard.
+  var META_POR_PESSOA = 30;
+
+  var EQUIPE = [
+    { nome: "Ana (exemplo)",    equipe: "Equipe A", osHoje: 34, atrasadas: 2 },
+    { nome: "Bruno (exemplo)",  equipe: "Equipe A", osHoje: 31, atrasadas: 0 },
+    { nome: "Carla (exemplo)",  equipe: "Equipe A", osHoje: 28, atrasadas: 5 },
+    { nome: "Diego (exemplo)",  equipe: "Equipe B", osHoje: 36, atrasadas: 1 },
+    { nome: "Elisa (exemplo)",  equipe: "Equipe B", osHoje: 30, atrasadas: 3 },
+    { nome: "Fábio (exemplo)",  equipe: "Equipe B", osHoje: 24, atrasadas: 8 }
+  ];
+
+  var ULTIMOS_7_DIAS = [
+    { dia: "Qui", total: 168 },
+    { dia: "Sex", total: 181 },
+    { dia: "Sáb", total: 92  },
+    { dia: "Seg", total: 176 },
+    { dia: "Ter", total: 189 },
+    { dia: "Qua", total: 174 },
+    { dia: "Hoje", total: 183 }
+  ];
+
+  // ===== Tema claro/escuro =====
+  var themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    themeBtn.textContent = dark ? "🌙 Tema escuro" : "☀️ Tema claro";
+  });
+
+  // ===== Filtros =====
+  var teamFilter = document.getElementById("teamFilter");
+  var nameSearch = document.getElementById("nameSearch");
+
+  function pessoasFiltradas() {
+    var equipe = teamFilter.value;
+    var busca = nameSearch.value.trim().toLowerCase();
+    return EQUIPE.filter(function (p) {
+      var okEquipe = !equipe || p.equipe === equipe;
+      var okNome = !busca || p.nome.toLowerCase().indexOf(busca) !== -1;
+      return okEquipe && okNome;
+    });
+  }
+
+  // ===== Renderização =====
+  function render() {
+    var pessoas = pessoasFiltradas().slice().sort(function (a, b) { return b.osHoje - a.osHoje; });
+
+    var total = pessoas.reduce(function (s, p) { return s + p.osHoje; }, 0);
+    var meta = pessoas.length * META_POR_PESSOA;
+    var atrasadas = pessoas.reduce(function (s, p) { return s + p.atrasadas; }, 0);
+    var pct = meta ? Math.round((total / meta) * 100) : 0;
+    var media = pessoas.length ? (total / pessoas.length) : 0;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiTotalHint").textContent =
+      pessoas.length + (pessoas.length === 1 ? " pessoa no filtro" : " pessoas no filtro");
+    document.getElementById("kpiGoal").textContent = meta;
+    var pctEl = document.getElementById("kpiPct");
+    pctEl.textContent = pct + "%";
+    pctEl.className = "kpi-value " + (pct >= 100 ? "ok" : "");
+    document.getElementById("kpiPctHint").textContent =
+      pct >= 100 ? "meta do dia atingida 🎉" : "faltam " + (meta - total) + " OS para a meta";
+    document.getElementById("kpiLate").textContent = atrasadas;
+    document.getElementById("kpiAvg").textContent = media.toFixed(1).replace(".", ",");
+    document.getElementById("kpiAvgHint").textContent = "meta individual: " + META_POR_PESSOA;
+
+    // Gráfico por pessoa (barras em divs, sem biblioteca)
+    var valores = pessoas.map(function (p) { return p.osHoje; }).concat([META_POR_PESSOA, 1]);
+    var maxEscala = Math.max.apply(null, valores) * 1.15;
+    document.getElementById("personChart").innerHTML = pessoas.map(function (p) {
+      var largura = (p.osHoje / maxEscala) * 100;
+      var posMeta = (META_POR_PESSOA / maxEscala) * 100;
+      var classe = p.osHoje >= META_POR_PESSOA ? "bar-fill" : "bar-fill below";
+      return '<div class="bar-row">' +
+        "<span>" + p.nome.replace(" (exemplo)", "") + "</span>" +
+        '<div class="bar-track"><div class="' + classe + '" style="width:' + largura + '%"></div>' +
+        '<div class="meta-line" style="left:' + posMeta + '%"></div></div>' +
+        '<span class="bar-num">' + p.osHoje + "</span></div>";
+    }).join("") || '<p class="empty">Sem dados para o filtro.</p>';
+
+    // Tabela de fechamento
+    document.getElementById("closingTable").innerHTML = pessoas.map(function (p) {
+      var pctPessoa = Math.round((p.osHoje / META_POR_PESSOA) * 100);
+      var atingiu = p.osHoje >= META_POR_PESSOA;
+      return "<tr><td>" + p.nome + "</td><td>" + p.equipe + "</td>" +
+        '<td class="num">' + p.osHoje + '</td><td class="num">' + META_POR_PESSOA + "</td>" +
+        '<td class="num">' + pctPessoa + "%</td>" +
+        '<td class="num' + (p.atrasadas > 0 ? " late" : "") + '">' + p.atrasadas + "</td>" +
+        '<td><span class="pill ' + (atingiu ? "ok" : "below") + '">' +
+        (atingiu ? "✓ acima da meta" : "abaixo da meta") + "</span></td></tr>";
+    }).join("");
+    document.getElementById("emptyMsg").hidden = pessoas.length > 0;
+  }
+
+  // Gráfico dos últimos 7 dias (SVG puro)
+  function renderWeek() {
+    var W = 460, H = 210, base = 178, topo = 18;
+    var max = Math.max.apply(null, ULTIMOS_7_DIAS.map(function (d) { return d.total; }));
+    var passo = W / ULTIMOS_7_DIAS.length;
+    var larguraBarra = passo * 0.58;
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Gráfico de barras dos últimos 7 dias">';
+    ULTIMOS_7_DIAS.forEach(function (d, i) {
+      var h = ((base - topo) * d.total) / max;
+      var x = i * passo + (passo - larguraBarra) / 2;
+      var y = base - h;
+      var opacidade = d.dia === "Hoje" ? "1" : "0.55";
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + larguraBarra + '" height="' + h +
+        '" rx="5" fill="var(--bar)" opacity="' + opacidade + '"></rect>';
+      svg += '<text x="' + (x + larguraBarra / 2) + '" y="' + (y - 6) +
+        '" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">' + d.total + "</text>";
+      svg += '<text x="' + (x + larguraBarra / 2) + '" y="' + (base + 20) +
+        '" text-anchor="middle" font-size="12.5" fill="var(--muted)">' + d.dia + "</text>";
+    });
+    svg += '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--border)"></line></svg>';
+    document.getElementById("weekChart").innerHTML = svg;
+  }
+
+  teamFilter.addEventListener("change", render);
+  nameSearch.addEventListener("input", render);
+  renderWeek();
+  render();
+</script>
+</body>
+</html>
