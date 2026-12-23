@@ -24,6 +24,10 @@ Um dashboard offline em arquivo único que consolida o fechamento do dia:
 - **Filtro por equipe e busca por nome** — os KPIs, o gráfico e a tabela recalculam na hora
 - **Tema claro/escuro** e layout responsivo (funciona no monitor da equipe e no celular)
 
+## ▶️ Demonstração ao vivo
+
+**[Abrir o dashboard no navegador](https://marcello-henrique.github.io/Dashboard-operacional/)** — publicado via GitHub Pages, sem baixar nada.
+
 ## 🚀 Como abrir
 
 Não precisa instalar nada nem de internet:
